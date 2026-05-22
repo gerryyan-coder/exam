@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Ujian Digital | Komputer dan Masyarakat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            min-height: 100vh;
+            padding: 24px;
+            transition: background 0.3s ease;
+        }
+
+        /* Dark Mode */
+        body.dark {
+            background: #0f172a;
+        }
+
+        /* Container */
+        .app-container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title-section h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e4a6e, #2c7da0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        body.dark .title-section h1 {
+            background: linear-gradient(135deg, #60a5fa, #93c5fd);
+            background-clip: text;
+            -webkit-background-clip: text;
+        }
+
+        .title-section p {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        body.dark .title-section p { color: #94a3b8; }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            background: #e2e8f0;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 100px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: all 0.2s;
+        }
+        body.dark .theme-toggle {
+            background: #334155;
+        }
+        .theme-toggle:hover { transform: scale(0.95); }
+
+        /* Layout 2 Kolom */
+        .exam-layout {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+        }
+
+        /* ========= CARD STYLE ========= */
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        body.dark .card {
+            background: #1e293b;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Panel Soal */
+        .question-card .card-header {
+            padding: 20px 28px;
+            background: #f8fafc;
+            border-bottom: 1px solid #eef2ff;
+        }
+        body.dark .question-card .card-header {
+            background: #0f172a;
+            border-bottom-color: #334155;
+        }
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        body.dark .card-header h2 { color: #f1f5f9; }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        /* Progress & Counter */
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .badge-counter {
+            background: #eef2ff;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e4a6e;
+        }
+        body.dark .badge-counter {
+            background: #334155;
+            color: #93c5fd;
+        }
+
+        .progress-wrapper {
+            flex: 1;
+            min-width: 150px;
+        }
+        .progress-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .progress-bar {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #2c7da0;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        /* Teks Soal */
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #0f172a;
+            margin: 20px 0 24px 0;
+        }
+        body.dark .question-text { color: #f1f5f9; }
+
+        /* Opsi Jawaban */
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 20px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        body.dark .option-item {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .option-item:hover {
+            border-color: #94a3b8;
+            transform: translateX(4px);
+        }
+        .option-item.selected {
+            background: #eef2ff;
+            border-color: #2c7da0;
+        }
+        body.dark .option-item.selected {
+            background: #1e3a5f;
+            border-color: #3b82f6;
+        }
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #1e4a6e;
+        }
+        body.dark .option-letter {
+            background: #334155;
+            color: #93c5fd;
+        }
+        .option-item.selected .option-letter {
+            background: #2c7da0;
+            color: white;
+        }
+        .option-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+        body.dark .option-text { color: #cbd5e1; }
+
+        /* Tombol Navigasi */
+        .nav-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+        }
+        .btn-primary:hover { background: #1f5e7e; transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #cbd5e1;
+        }
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+        }
+
+        /* Panel Kanan */
+        .info-card .card-body {
+            padding: 20px;
+        }
+        .timer-display {
+            background: linear-gradient(115deg, #0f2b3d, #1b4a6e);
+            border-radius: 24px;
+            padding: 18px;
+            text-align: center;
+            color: white;
+            margin-bottom: 24px;
+        }
+        body.dark .timer-display {
+            background: linear-gradient(115deg, #020617, #0f2b3d);
+        }
+        .timer-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            font-family: monospace;
+            letter-spacing: 3px;
+        }
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            background: white;
+        }
+        body.dark .input-field {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 20px;
+            margin: 16px 0;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        body.dark .stats-row { background: #0f172a; }
+        .soal-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .grid-item {
+            background: #f1f5f9;
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        body.dark .grid-item { background: #0f172a; }
+        .grid-item.answered { background: #10b981; color: white; }
+        .grid-item.flagged { background: #f59e0b; color: #1e293b; }
+        .grid-item.current { outline: 3px solid #2c7da0; outline-offset: 2px; }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+        .note-section textarea {
+            width: 100%;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            padding: 12px;
+            font-size: 0.8rem;
+            background: white;
+            resize: vertical;
+        }
+        body.dark .note-section textarea {
+            background: #0f172a;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal.active { visibility: visible; opacity: 1; }
+        .modal-content {
+            background: white;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 40px;
+            padding: 28px;
+            max-height: 85vh;
+            overflow: auto;
+        }
+        body.dark .modal-content { background: #1e293b; }
+
+        @media (max-width: 900px) {
+            body { padding: 16px; }
+            .exam-layout { grid-template-columns: 1fr; }
+            .question-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="app-header">
+        <div class="title-section">
+            <h1>📘 Ujian Komputer & Masyarakat</h1>
+            <p>Etika Digital • Regulasi IT • Dampak Teknologi</p>
+        </div>
+        <button class="theme-toggle" id="darkModeToggle">🌙</button>
+    </div>
+
+    <div class="exam-layout">
+        <!-- Kiri: Soal -->
+        <div class="card question-card">
+            <div class="card-header">
+                <h2>Soal Ujian</h2>
+            </div>
+            <div class="card-body">
+                <div class="question-meta">
+                    <span class="badge-counter">Soal <span id="currentNumber">1</span> / 50</span>
+                    <div class="progress-wrapper">
+                        <div class="progress-label">Progress menjawab</div>
+                        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    </div>
+                </div>
+                <div class="question-text" id="questionText">Memuat soal...</div>
+                <div class="options-group" id="optionsContainer"></div>
+                <div class="nav-group">
+                    <button class="btn" id="prevBtn">← Sebelumnya</button>
+                    <button class="btn btn-primary" id="nextBtn">Selanjutnya →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanan: Info & Navigasi -->
+        <div class="card info-card">
+            <div class="card-body">
+                <div class="timer-display">
+                    <div style="font-size: 0.75rem; opacity: 0.8;">⏱️ Sisa Waktu</div>
+                    <div class="timer-value" id="timerDisplay">60:00</div>
+                </div>
+
+                <input type="text" class="input-field" id="studentName" placeholder="Nama Lengkap">
+                <input type="text" class="input-field" id="studentNim" placeholder="NIM">
+                <input type="text" class="input-field" id="studentClass" placeholder="Kelas">
+
+                <div class="stats-row">
+                    <span>✅ Terjawab: <strong id="answeredCount">0</strong></span>
+                    <span>🚩 Ditandai: <strong id="flaggedCount">0</strong></span>
+                    <span>⚪ Kosong: <strong id="emptyCount">50</strong></span>
+                </div>
+
+                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <input type="text" class="input-field" id="searchInput" placeholder="🔍 Cari soal..." style="margin-bottom: 0;">
+                </div>
+
+                <div class="soal-grid" id="soalGrid"></div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-sm" id="flagBtn">🚩 Tandai Ragu</button>
+                    <button class="btn btn-sm" id="readBtn">🔊 Baca Soal</button>
+                    <button class="btn btn-sm btn-outline" id="shuffleBtn">🔄 Acak</button>
+                </div>
+
+                <div class="note-section">
+                    <label style="font-size: 0.7rem; color: #64748b;">📝 Catatan pribadi</label>
+                    <textarea id="noteInput" rows="2" placeholder="Tulis catatan untuk soal ini..."></textarea>
+                </div>
+
+                <button class="btn btn-danger" id="submitBtn" style="width: 100%; margin-top: 20px;">✨ Selesaikan Ujian</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="resultModal" class="modal">
+    <div class="modal-content">
+        <h2 style="margin-bottom: 16px;">📊 Hasil Ujian</h2>
+        <div id="modalResult"></div>
+        <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button class="btn" id="closeModalBtn">Tutup</button>
+            <button class="btn btn-primary" id="exportPdfBtn">📄 Export PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA SOAL (50) ----------
+    let questions = [];
+    for (let i = 1; i <= 50; i++) {
+        questions.push({
+            id: i,
+            text: `Soal ${i}: Etika dalam pemanfaatan teknologi informasi yang benar adalah?`,
+            options: ["Menjaga privasi dan keamanan data", "Menyebarkan informasi tanpa verifikasi", "Mengakses data tanpa izin", "Mematikan firewall"],
+            correct: 0,
+            userAnswer: null,
+            flagged: false,
+            note: ""
+        });
+    }
+    // Variasi soal agar lebih menarik
+    const specials = {
+        1: { text: "Apa kepanjangan dari UU ITE yang disahkan di Indonesia?", options: ["Undang-Undang Informasi dan Transaksi Elektronik", "Undang-Undang Internet Timur Elektronik", "Undang-Undang Interkoneksi Transaksi Elektronik", "Undang-Undang Investasi Teknologi Elektronik"], correct:0 },
+        5: { text: "Deepfake berpotensi menimbulkan...", options: ["Konten palsu yang merugikan", "Keamanan data meningkat", "Kinerja AI lebih baik", "Tidak berbahaya"], correct:0 },
+        10: { text: "Apa yang dimaksud dengan 'Phishing'?", options: ["Pencurian data via email palsu", "Memperbaiki jaringan", "Menginstall antivirus", "Backup data"], correct:0 },
+        15: { text: "Hak untuk dilupakan (right to be forgotten) diatur dalam regulasi?", options: ["GDPR dan UU PDP", "UU Hak Cipta", "UU ITE saja", "Konstitusi"], correct:0 },
+        20: { text: "Cyberbullying termasuk bentuk kejahatan...", options: ["Digital dan psikologis", "Perbankan", "Properti intelektual", "Pajak"], correct:0 },
+        25: { text: "Lisensi Creative Commons bertujuan...", options: ["Memberikan fleksibilitas hak cipta", "Melarang distribusi", "Membatasi penggunaan", "Hanya komersial"], correct:0 },
+        30: { text: "Digital divide adalah kesenjangan...", options: ["Akses teknologi antar masyarakat", "Harga gadget", "Kecepatan internet", "Jumlah pengguna"], correct:0 },
+        35: { text: "Salah satu prinsip etika profesi IT adalah...", options: ["Integritas dan kerahasiaan", "Keuntungan semata", "Akses tanpa batas", "Hacking bebas"], correct:0 },
+        40: { text: "Netiket adalah singkatan dari...", options: ["Network etiquette", "Net internet kode", "Etika jaringan lokal", "Norma internet"], correct:0 },
+        45: { text: "Contoh social engineering yang umum...", options: ["Phishing via email", "SQL Injection", "DDoS Attack", "Malware"], correct:0 }
+    };
+    Object.keys(specials).forEach(k => {
+        let idx = parseInt(k)-1;
+        if (questions[idx]) {
+            questions[idx].text = specials[k].text;
+            questions[idx].options = specials[k].options;
+            questions[idx].correct = specials[k].correct;
+        }
+    });
+
+    let currentIdx = 0;
+    let timeLeft = 60 * 60;
+    let timerInterval = null;
+    let examEnded = false;
+
+    // DOM Elements
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const currentNumberSpan = document.getElementById("currentNumber");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const soalGrid = document.getElementById("soalGrid");
+    const flagBtn = document.getElementById("flagBtn");
+    const readBtn = document.getElementById("readBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const noteInput = document.getElementById("noteInput");
+    const searchInput = document.getElementById("searchInput");
+    const answeredCountSpan = document.getElementById("answeredCount");
+    const flaggedCountSpan = document.getElementById("flaggedCount");
+    const emptyCountSpan = document.getElementById("emptyCount");
+    const progressFill = document.getElementById("progressFill");
+    const modal = document.getElementById("resultModal");
+    const modalResult = document.getElementById("modalResult");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const exportPdfBtn = document.getElementById("exportPdfBtn");
+    const darkToggle = document.getElementById("darkModeToggle");
+
+    // Helper
+    function saveToLocal() {
+        if (examEnded) return;
+        const data = {
+            questions: questions.map(q => ({ userAnswer: q.userAnswer, flagged: q.flagged, note: q.note })),
+            currentIdx, timeLeft,
+            name: document.getElementById("studentName").value,
+            nim: document.getElementById("studentNim").value,
+            kelas: document.getElementById("studentClass").value
+        };
+        localStorage.setItem("exam_data", JSON.stringify(data));
+    }
+
+    function loadFromLocal() {
+        const saved = localStorage.getItem("exam_data");
+        if (saved && !examEnded) {
+            const data = JSON.parse(saved);
+            if (data.questions) {
+                for (let i = 0; i < data.questions.length; i++) {
+                    if (data.questions[i]) {
+                        questions[i].userAnswer = data.questions[i].userAnswer;
+                        questions[i].flagged = data.questions[i].flagged;
+                        questions[i].note = data.questions[i].note || "";
+                    }
+                }
+            }
+            currentIdx = data.currentIdx || 0;
+            timeLeft = data.timeLeft || 3600;
+            document.getElementById("studentName").value = data.name || "";
+            document.getElementById("studentNim").value = data.nim || "";
+            document.getElementById("studentClass").value = data.kelas || "";
+        }
+        updateStatsUI();
+        renderCurrentQuestion();
+        renderSoalGrid();
+        if (noteInput) noteInput.value = questions[currentIdx]?.note || "";
+    }
+
+    function updateStatsUI() {
+        const answered = questions.filter(q => q.userAnswer !== null).length;
+        const flagged = questions.filter(q => q.flagged).length;
+        const empty = 50 - answered;
+        answeredCountSpan.innerText = answered;
+        flaggedCountSpan.innerText = flagged;
+        emptyCountSpan.innerText = empty;
+        progressFill.style.width = `${(answered/50)*100}%`;
+    }
+
+    function renderCurrentQuestion() {
+        const q = questions[currentIdx];
+        questionTextEl.innerText = q.text;
+        currentNumberSpan.innerText = currentIdx + 1;
+        let optsHtml = "";
+        const letters = ["A", "B", "C", "D"];
+        q.options.forEach((opt, idx) => {
+            const isSelected = (q.userAnswer === idx);
+            optsHtml += `
+                <div class="option-item ${isSelected ? 'selected' : ''}" data-opt="${idx}">
+                    <div class="option-letter">${letters[idx]}</div>
+                    <div class="option-text">${escapeHtml(opt)}</div>
+                </div>
+            `;
+        });
+        optionsContainer.innerHTML = optsHtml;
+        document.querySelectorAll('.option-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (examEnded) return;
+                const selectedVal = parseInt(el.dataset.opt);
+                questions[currentIdx].userAnswer = selectedVal;
+                updateStatsUI();
+                renderCurrentQuestion();
+                renderSoalGrid();
+                saveToLocal();
+            });
+        });
+    }
+
+    function renderSoalGrid() {
+        let gridHtml = "";
+        for (let i = 0; i < questions.length; i++) {
+            let classes = "grid-item";
+            if (questions[i].userAnswer !== null) classes += " answered";
+            if (questions[i].flagged) classes += " flagged";
+            if (i === currentIdx) classes += " current";
+            gridHtml += `<div class="${classes}" data-idx="${i}">${i+1}</div>`;
+        }
+        soalGrid.innerHTML = gridHtml;
+        document.querySelectorAll('.grid-item').forEach(el => {
+            el.addEventListener('click', () => {
+                if (examEnded) return;
+                currentIdx = parseInt(el.dataset.idx);
+                renderCurrentQuestion();
+                renderSoalGrid();
+                if (noteInput) noteInput.value = questions[currentIdx]?.note || "";
+                saveToLocal();
+            });
+        });
+    }
+
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (examEnded) return;
+            if (timeLeft <= 1) {
+                clearInterval(timerInterval);
+                finishExam(true);
+            } else {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerDisplay.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+                saveToLocal();
+            }
+        }, 1000);
+    }
+
+    function finishExam(isTimeout = false) {
+        if (examEnded) return;
+        examEnded = true;
+        clearInterval(timerInterval);
+        let correct = 0;
+        questions.forEach(q => { if (q.userAnswer !== null && q.userAnswer === q.correct) correct++; });
+        const score = Math.round((correct / 50) * 100);
+        const name = document.getElementById("studentName").value || "Tidak diisi";
+        const nim = document.getElementById("studentNim").value || "-";
+        const kelas = document.getElementById("studentClass").value || "-";
+        let wrongHtml = "<div style='font-size:0.75rem; margin-top:12px;'><strong>Rangkuman jawaban salah/kosong:</strong><br>";
+        questions.forEach((q, i) => {
+            if (q.userAnswer !== q.correct) {
+                const userAns = q.userAnswer !== null ? q.options[q.userAnswer] : "Tidak menjawab";
+                wrongHtml += `<div style='margin-top:6px;'>${i+1}. Jawab: ${userAns} | ✅ ${q.options[q.correct]}</div>`;
+            }
+        });
+        wrongHtml += "</div>";
+        modalResult.innerHTML = `
+            <div><strong>${name}</strong> (${nim} / ${kelas})</div>
+            <div style="font-size:2.5rem; font-weight:800; margin:12px 0;">${score}<span style="font-size:1rem;">/100</span></div>
+            <div>✅ Benar: ${correct} | ❌ Salah/Kosong: ${50-correct}</div>
+            ${wrongHtml}
+        `;
+        modal.classList.add("active");
+        localStorage.removeItem("exam_data");
+    }
+
+    // Event listeners
+    prevBtn.onclick = () => { if (!examEnded && currentIdx > 0) { currentIdx--; renderCurrentQuestion(); renderSoalGrid(); noteInput.value = questions[currentIdx]?.note || ""; saveToLocal(); } };
+    nextBtn.onclick = () => { if (!examEnded && currentIdx < 49) { currentIdx++; renderCurrentQuestion(); renderSoalGrid(); noteInput.value = questions[currentIdx]?.note || ""; saveToLocal(); } };
+    flagBtn.onclick = () => { if (!examEnded) { questions[currentIdx].flagged = !questions[currentIdx].flagged; renderSoalGrid(); updateStatsUI(); saveToLocal(); } };
+    readBtn.onclick = () => { const utterance = new SpeechSynthesisUtterance(questions[currentIdx].text); utterance.lang = 'id-ID'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance); };
+    shuffleBtn.onclick = () => { if (confirm("Acak urutan soal? Semua jawaban akan direset.")) { let arr = [...questions]; for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } questions = arr; currentIdx = 0; examEnded = false; saveToLocal(); renderCurrentQuestion(); renderSoalGrid(); updateStatsUI(); } };
+    noteInput.addEventListener("input", () => { if (!examEnded) { questions[currentIdx].note = noteInput.value; saveToLocal(); } });
+    searchInput.addEventListener("input", (e) => { const term = e.target.value.toLowerCase(); const found = questions.findIndex((q, idx) => q.text.toLowerCase().includes(term) || (idx+1).toString().includes(term)); if (found !== -1) { currentIdx = found; renderCurrentQuestion(); renderSoalGrid(); noteInput.value = questions[currentIdx]?.note || ""; saveToLocal(); } });
+    submitBtn.onclick = () => { if (!examEnded && confirm("Yakin ingin menyelesaikan ujian?")) finishExam(false); };
+    closeModalBtn.onclick = () => modal.classList.remove("active");
+    exportPdfBtn.onclick = () => { html2pdf().from(modalResult).save("hasil_ujian.pdf"); };
+    darkToggle.onclick = () => { document.body.classList.toggle("dark"); darkToggle.innerText = document.body.classList.contains("dark") ? "☀️" : "🌙"; };
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    loadFromLocal();
+    startTimer();
+    if (noteInput) noteInput.value = questions[currentIdx]?.note || "";
+</script>
+</body>
+</html>
